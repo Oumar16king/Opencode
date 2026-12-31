@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Vantix Code Light Installer (Termux / Android)
+# Binary-based, no monorepo build, works in ~30 seconds
+set -euo pipefail
+
+APP=vantix-code
+BIN_DIR="$PREFIX/bin"
+INSTALL_DIR="$HOME/.local/share/vantix-code"
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+info() { echo -e "${CYAN}[*]$NC $1"; }
+ok() { echo -e "${GREEN}[+]$NC $1"; }
+err() { echo -e "${RED}[x]$NC $1" >&2; }
+
+# 0. Must be Termux
+if [ -z "${PREFIX:-}" ] || [ ! -d "$PREFIX" ] || ! printf '%s' "$PREFIX" | grep -q 'com.termux'; then
+    err "This installer must run inside Termux app."
+    exit 1
+fi
+
+# 1. Install glibc runtime (required for OpenCode v1 binaries)
+info "Installing glibc runtime..."
+pkg update -y >/dev/null 2>&1 || true
+pkg install -y glibc glibc-runner ca-certificates-glibc 2>/dev/null || \
+    apt-get install -y --allow-unauthenticated --no-install-recommends glibc glibc-runner ca-certificates-glibc 2>/dev/null || true
+
+# Verify glibc
+if ! command -v grun >/dev/null 2>&1 || [ ! -x "$PREFIX/glibc/lib/ld-linux-aarch64.so.1" ]; then
+    err "glibc runtime setup failed. Try: pkg uninstall -y glibc && pkg install -y glibc glibc-runner"
+    exit 1
+fi
+ok "glibc runtime ready"
+
+# 2. Prerequisites
+for cmd in git gh curl; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        pkg install -y "$cmd"
+    fi
+done
+
+# 3. Download OpenCode v1 binary (ARM64) - using official npm package
+info "Downloading OpenCode binary..."
+VERSION="1.19.5"
+ARCH="linux-arm64"
+URL="https://registry.npmjs.org/@opencode/cli-${ARCH}/-/@opencode/cli-${ARCH}-${VERSION}.tgz"
+
+mkdir -p "$INSTALL_DIR"
+cd "$INSTALL_DIR"
+curl -fsSL "$URL" -o opencode.tgz
+tar -xzf opencode.tgz --strip-components=1
+rm opencode.tgz
+chmod +x opencode
+ok "OpenCode v${VERSION} installed"
+
+# 4. Launcher
+mkdir -p "$BIN_DIR"
+cat > "$BIN_DIR/$APP" <<'LAUNCHER'
+#!/data/data/com.termux/files/usr/bin/sh
+exec "$HOME/.local/share/vantix-code/opencode" "$@"
+LAUNCHER
+chmod +x "$BIN_DIR/$APP"
+
+# Alias
+ln -sf "$APP" "$BIN_DIR/opencode" 2>/dev/null || true
+
+# 5. Config hint
+echo ""
+ok "Vantix Code (light) installed!"
+echo "Command: $APP (alias: opencode)"
+echo ""
+echo "Configure your API keys:"
+echo "  opencode config set provider.openai.apiKey YOUR_KEY"
+echo "  opencode config set provider.anthropic.apiKey YOUR_KEY"
+echo ""
+echo "Run: $APP"
