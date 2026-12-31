@@ -3,7 +3,7 @@ set -euo pipefail
 APP=vantix-code
 # TODO(VANTIX): replace with the real GitHub repository of Vantix Code,
 # or override at runtime with VANTIX_CODE_REPO_URL.
-REPO_URL="${VANTIX_CODE_REPO_URL:-https://github.com/VANTIX/vantix-code.git}"
+REPO_URL="${VANTIX_CODE_REPO_URL:-https://github.com/Oumar16king/Opencode.git}"
 INSTALL_SRC="${VANTIX_CODE_HOME:-$HOME/vantix-code}"
 
 MUTED='\033[0;2m'
