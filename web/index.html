@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0e14" />
+    <title>Vantix Code — Web mobile</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <button id="backBtn" class="icon-btn" hidden aria-label="Retour aux sessions">‹</button>
+      <div class="title">
+        <div class="app-name">Vantix Code</div>
+        <div id="sessionTitle" class="session-title">Sessions</div>
+      </div>
+      <button id="settingsBtn" class="icon-btn" aria-label="Paramètres">⚙</button>
+    </header>
+
+    <section id="settingsPanel" class="settings" hidden>
+      <label>
+        URL du serveur
+        <input id="serverUrl" type="url" inputmode="url" placeholder="http://127.0.0.1:4096" />
+      </label>
+      <label>
+        Répertoire du projet (vide = répertoire du serveur)
+        <input id="directory" type="text" placeholder="/data/data/com.termux/files/home/mon-projet" />
+      </label>
+      <label>
+        Mot de passe du serveur (si défini)
+        <input id="password" type="password" autocomplete="current-password" placeholder="(vide si aucun)" />
+      </label>
+      <button id="saveSettingsBtn" class="primary">Enregistrer et recharger</button>
+      <p class="hint">
+        Sur le téléphone, lance le serveur avec <code>vantix-code serve --port 4096</code> dans Termux,
+        puis sers cette page (voir le README, section « Mini-app web mobile »).
+      </p>
+    </section>
+
+    <p id="errorBox" class="error" hidden></p>
+
+    <main id="sessionsView">
+      <button id="newSessionBtn" class="primary new-session">＋ Nouvelle session</button>
+      <ul id="sessionList" class="session-list"></ul>
+      <p id="sessionsEmpty" class="hint" hidden>Aucune session pour le moment.</p>
+    </main>
+
+    <main id="chatView" hidden>
+      <div id="messages" class="messages"></div>
+      <form id="promptForm" class="composer">
+        <textarea id="promptInput" rows="3" placeholder="Écris ton message à l'agent…" enterkeyhint="send"></textarea>
+        <button id="sendBtn" class="primary" type="submit">Envoyer</button>
+      </form>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
